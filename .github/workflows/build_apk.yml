@@ -1,0 +1,57 @@
+name: Build TokChat Admin APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.0'
+          channel: 'stable'
+
+      - name: Initialize Android Project & App Icon
+        run: |
+          flutter create --platforms=android --org com.tokchat.admin --project-name tokchat_admin .
+          cp google-services.json android/app/google-services.json
+          mkdir -p android/app/src/main/res/mipmap-xxxhdpi
+          mkdir -p android/app/src/main/res/mipmap-xxhdpi
+          mkdir -p android/app/src/main/res/mipmap-xhdpi
+          mkdir -p android/app/src/main/res/mipmap-hdpi
+          mkdir -p android/app/src/main/res/mipmap-mdpi
+          cp ic_launcher.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          cp ic_launcher.png android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+          cp ic_launcher.png android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+          cp ic_launcher.png android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+          cp ic_launcher.png android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+          sed -i 's/android:label="tokchat_admin"/android:label="TokChat Admin"/g' android/app/src/main/AndroidManifest.xml
+          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 21/g' android/app/build.gradle.kts || sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/g' android/app/build.gradle
+          if [ -f android/settings.gradle.kts ]; then
+            sed -i 's/plugins {/plugins {\n    id("com.google.gms.google-services") version "4.4.1" apply false/' android/settings.gradle.kts
+            sed -i 's/id("com.android.application")/id("com.google.gms.google-services")\n    id("com.android.application")/' android/app/build.gradle.kts
+          else
+            sed -i 's/plugins {/plugins {\n    id "com.google.gms.google-services" version "4.4.1" apply false/' android/settings.gradle
+            sed -i 's/id "com.android.application"/id "com.google.gms.google-services"\n    id "com.android.application"/' android/app/build.gradle
+          fi
+
+      - name: Get Dependencies & Build APK
+        run: |
+          flutter pub get
+          flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TokChat-Admin-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
