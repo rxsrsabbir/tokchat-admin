@@ -5,7 +5,11 @@ import 'package:cached_network_image/cached_network_image.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
+  try {
+    await Firebase.initializeApp();
+  } catch (e) {
+    debugPrint('Firebase error: $e');
+  }
   runApp(const TokChatAdminApp());
 }
 
