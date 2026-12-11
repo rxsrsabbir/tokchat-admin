@@ -23,7 +23,7 @@ jobs:
 
       - name: Initialize Android Project & App Icon
         run: |
-          flutter create --platforms=android --org com.tokchat.admin --project-name tokchat_admin .
+          flutter create --platforms=android --org com.sabbir --project-name tokchat_admin .
           cp google-services.json android/app/google-services.json
           mkdir -p android/app/src/main/res/mipmap-xxxhdpi
           mkdir -p android/app/src/main/res/mipmap-xxhdpi
@@ -36,6 +36,8 @@ jobs:
           cp ic_launcher.png android/app/src/main/res/mipmap-hdpi/ic_launcher.png
           cp ic_launcher.png android/app/src/main/res/mipmap-mdpi/ic_launcher.png
           sed -i 's/android:label="tokchat_admin"/android:label="TokChat Admin"/g' android/app/src/main/AndroidManifest.xml
+          sed -i 's/com.sabbir.tokchat_admin/com.sabbir.tokchat/g' android/app/build.gradle.kts || sed -i 's/com.sabbir.tokchat_admin/com.sabbir.tokchat/g' android/app/build.gradle
+          sed -i 's/applicationId = "com.sabbir.tokchat"/applicationId = "com.sabbir.tokchat.admin"/g' android/app/build.gradle.kts || sed -i 's/applicationId "com.sabbir.tokchat"/applicationId "com.sabbir.tokchat.admin"/g' android/app/build.gradle
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 21/g' android/app/build.gradle.kts || sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/g' android/app/build.gradle
           if [ -f android/settings.gradle.kts ]; then
             sed -i 's/plugins {/plugins {\n    id("com.google.gms.google-services") version "4.4.1" apply false/' android/settings.gradle.kts
