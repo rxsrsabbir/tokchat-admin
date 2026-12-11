@@ -3,12 +3,14 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
+String? _initError;
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
     await Firebase.initializeApp();
   } catch (e) {
-    debugPrint('Firebase error: $e');
+    _initError = e.toString();
   }
   runApp(const TokChatAdminApp());
 }
@@ -29,7 +31,19 @@ class TokChatAdminApp extends StatelessWidget {
           elevation: 0,
         ),
       ),
-      home: const AdminSearchScreen(),
+      home: _initError != null
+          ? Scaffold(
+              body: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Text(
+                    'Firebase Error: $_initError',
+                    style: const TextStyle(color: Colors.redAccent, fontSize: 15),
+                  ),
+                ),
+              ),
+            )
+          : const AdminSearchScreen(),
     );
   }
 }
@@ -59,21 +73,28 @@ class _AdminSearchScreenState extends State<AdminSearchScreen> {
   }
 
   Future<void> _setBadge(String uid, String? badgeType, String name) async {
-    await FirebaseFirestore.instance.collection('users').doc(uid).update({
-      'badgeType': badgeType ?? FieldValue.delete(),
-    });
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(badgeType == null
-              ? '$name-এর ব্যাজ রিমুভ করা হয়েছে'
-              : '$name-কে $badgeType ব্যাজ দেওয়া হয়েছে!'),
-          backgroundColor: badgeType == null ? Colors.redAccent : Colors.green,
-        ),
-      );
+    try {
+      await FirebaseFirestore.instance.collection('users').doc(uid).update({
+        'badgeType': badgeType ?? FieldValue.delete(),
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(badgeType == null
+                ? '$name-এর ব্যাজ রিমুভ করা হয়েছে'
+                : '$name-কে $badgeType ব্যাজ দেওয়া হয়েছে!'),
+            backgroundColor: badgeType == null ? Colors.redAccent : Colors.green,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+        );
+      }
     }
   }
-
   void _openBadgeSheet(String uid, Map<String, dynamic> data) {
     final String name = (data['name'] ?? 'User').toString();
     final String username = (data['username'] ?? '').toString();
@@ -179,6 +200,9 @@ class _AdminSearchScreenState extends State<AdminSearchScreen> {
             child: StreamBuilder<QuerySnapshot>(
               stream: FirebaseFirestore.instance.collection('users').snapshots(),
               builder: (context, snap) {
+                if (snap.hasError) {
+                  return Center(child: Text('Firestore Error: ${snap.error}', style: const TextStyle(color: Colors.redAccent)));
+                }
                 if (!snap.hasData) return const Center(child: CircularProgressIndicator());
                 final docs = snap.data!.docs.where((d) {
                   if (_query.isEmpty) return true;
@@ -231,3 +255,4 @@ class _AdminSearchScreenState extends State<AdminSearchScreen> {
     );
   }
 }
+
