@@ -36,7 +36,7 @@ jobs:
           cp ic_launcher.png android/app/src/main/res/mipmap-hdpi/ic_launcher.png
           cp ic_launcher.png android/app/src/main/res/mipmap-mdpi/ic_launcher.png
           sed -i 's/android:label="tokchat_admin"/android:label="TokChat Admin"/g' android/app/src/main/AndroidManifest.xml
-          sed -i 's/"package_name": "com.sabbir.tokchat"/"package_name": "com.sabbir.tokchat_admin"/g' android/app/google-services.json
+          sed -i 's/"package_name": "[^"]*"/"package_name": "com.sabbir.tokchat_admin"/g' android/app/google-services.json
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 21/g' android/app/build.gradle.kts || sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/g' android/app/build.gradle
           if [ -f android/settings.gradle.kts ]; then
             sed -i 's/org.jetbrains.kotlin.android") version "[^"]*"/org.jetbrains.kotlin.android") version "1.9.24"/g' android/settings.gradle.kts
