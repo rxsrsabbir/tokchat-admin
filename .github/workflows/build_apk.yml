@@ -35,7 +35,7 @@ jobs:
           xml = f"""<?xml version="1.0" encoding="utf-8"?>
           <resources>
               <string name="default_web_client_id" translatable="false">{p["project_number"]}</string>
-              <string name="firebase_database_url" translatable="false">https://{p["project_id"]}https://firebaseio.com</string>
+              <string name="firebase_database_url" translatable="false">https://{p["project_id"]}.firebaseio.com</string>
               <string name="gcm_defaultSenderId" translatable="false">{p["project_number"]}</string>
               <string name="google_api_key" translatable="false">{api_key}</string>
               <string name="google_app_id" translatable="false">{app_id}</string>
@@ -57,6 +57,8 @@ jobs:
           cp ic_launcher.png android/app/src/main/res/mipmap-mdpi/ic_launcher.png
           sed -i 's/android:label="tokchat_admin"/android:label="TokChat Admin"/g' android/app/src/main/AndroidManifest.xml
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 21/g' android/app/build.gradle.kts || sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/g' android/app/build.gradle
+          sed -i 's/org.jetbrains.kotlin.android") version "[^"]*"/org.jetbrains.kotlin.android") version "1.9.24"/g' android/settings.gradle.kts || true
+          sed -i 's/org.jetbrains.kotlin.android" version "[^"]*"/org.jetbrains.kotlin.android" version "1.9.24"/g' android/settings.gradle || true
 
       - name: Get Dependencies & Build APK
         run: |
